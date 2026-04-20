@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الروشتة الرقمية | المفتاح = رقم المريض</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f0ff 0%, #c8e0f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', 'Cairo', system-ui, Tahoma, sans-serif;
+        }
+
+        .main-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.98);
+            border-radius: 56px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0b2b44;
+            color: white;
+            padding: 28px 24px;
+            text-align: center;
+        }
+        .header h1 { font-size: 1.9rem; }
+        .header p { margin-top: 6px; opacity: 0.9; }
+
+        .role-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 25px 24px 15px;
+            background: #f9fbfe;
+            border-bottom: 1px solid #dce9f2;
+            justify-content: center;
+        }
+        .role-btn {
+            flex: 1;
+            min-width: 140px;
+            background: white;
+            border: 2px solid #c0d4e6;
+            border-radius: 60px;
+            padding: 14px 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .role-btn.active {
+            background: #0b2b44;
+            color: white;
+            border-color: #0b2b44;
+        }
+        .role-btn:not(.active):hover {
+            background: #e6f0fa;
+        }
+
+        .panels-container {
+            padding: 30px 25px 40px;
+            background: white;
+        }
+        .panel {
+            display: none;
+            animation: fade 0.2s;
+        }
+        .panel.active-panel { display: block; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+        .form-card {
+            max-width: 750px;
+            margin: 0 auto;
+            background: #fefefe;
+            border-radius: 40px;
+            padding: 28px 30px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            border: 1px solid #e9f0f5;
+        }
+        .form-group {
+            margin-bottom: 24px;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #0f2b40;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #dce5ec;
+            border-radius: 32px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.2s;
+            background: #fff;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #0b2b44;
+            box-shadow: 0 0 0 3px rgba(11,43,68,0.15);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+        button {
+            background: #0b2b44;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #154e6e;
+            transform: scale(0.98);
+        }
+        .result-box {
+            margin-top: 28px;
+            padding: 20px;
+            border-radius: 32px;
+            background: #f4f9fe;
+            border-right: 6px solid #0b2b44;
+            word-break: break-word;
+        }
+        .error-box {
+            background: #fee9e6;
+            border-right-color: #d1453b;
+            color: #a51f15;
+        }
+        .small-note {
+            font-size: 0.8rem;
+            color: #5e7e9c;
+            margin-top: 8px;
+        }
+        hr {
+            margin: 18px 0;
+            border: 0;
+            height: 1px;
+            background: #e2edf7;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.75rem;
+            color: #5c7c98;
+            background: #f9fbfe;
+            border-top: 1px solid #e2edf7;
+        }
+
+        @media (max-width: 650px) {
+            .role-buttons { padding: 20px 16px; gap: 12px; }
+            .role-btn { min-width: 110px; font-size: 1rem; padding: 12px 6px; }
+            .panels-container { padding: 20px 16px; }
+            .form-card { padding: 20px 18px; }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body { background: #0f1724; }
+            .main-card { background: #1e293b; }
+            .header { background: #0b1321; }
+            .role-buttons { background: #111827; border-bottom-color: #2d3a4b; }
+            .role-btn { background: #1e293b; border-color: #3f4e67; color: #e2e8f0; }
+            .role-btn.active { background: #2c4c6e; border-color: #5c9acf; color: white; }
+            .panels-container { background: #1e293b; }
+            .form-card { background: #0f172a; border-color: #2d3a4b; }
+            label { color: #cbd5e6; }
+            input, textarea { background: #0b101f; border-color: #334155; color: #f1f5f9; }
+            .result-box { background: #0f172a; color: #e2e8f0; border-right-color: #3b82f6; }
+            footer { background: #111827; color: #8ba3bc; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-card">
+    <div class="header">
+        <h1>📋 الروشتة الرقمية</h1>
+        <p>🔑 رقم المريض هو مفتاح الوصفة – لا حاجة لكود إضافي</p>
+    </div>
+
+    <div class="role-buttons">
+        <button class="role-btn" data-role="doctor"><span>👨‍⚕️</span> طبيب</button>
+        <button class="role-btn" data-role="pharmacist"><span>💊</span> صيدلي</button>
+        <button class="role-btn" data-role="patient"><span>🧑‍⚕️</span> مريض</button>
+    </div>
+
+    <div class="panels-container">
+        <!-- لوحة الطبيب -->
+        <div id="doctorPanel" class="panel">
+            <div class="form-card">
+                <h2 style="margin-bottom: 20px;">✍️ إنشاء أو تحديث روشتة</h2>
+                <div class="form-group">
+                    <label>👨‍⚕️ اسم الطبيب</label>
+                    <input type="text" id="docName" placeholder="مثال: د. سارة المنصور" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>🧑‍🦰 اسم المريض</label>
+                    <input type="text" id="patientFullName" placeholder="مثال: أحمد يوسف" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>📞 رقم المريض (المفتاح) <span style="color:#d9534f;">*</span></label>
+                    <input type="text" id="patientIdentifier" placeholder="مثال: 05xxxxxxxx أو الرقم القومي" autocomplete="off">
+                    <div class="small-note">هذا الرقم سيُستخدم لعرض الوصفة من قبل الصيدلي أو المريض</div>
+                </div>
+                <div class="form-group">
+                    <label>📝 تفاصيل الوصفة الطبية</label>
+                    <textarea id="prescriptionDetails" placeholder="اكتب الأدوية والجرعات والتعليمات..."></textarea>
+                </div>
+                <button id="createPrescriptionBtn">💾 حفظ الوصفة</button>
+                <div id="doctorResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- لوحة الصيدلي -->
+        <div id="pharmacistPanel" class="panel">
+            <div class="form-card">
+                <h2 style="margin-bottom: 20px;">🔍 عرض روشتة (صيدلي)</h2>
+                <div class="form-group">
+                    <label>📞 رقم المريض</label>
+                    <input type="text" id="pharmacistPatientId" placeholder="أدخل رقم المريض" autocomplete="off">
+                </div>
+                <button id="searchPharmacistBtn">🔎 عرض الوصفة</button>
+                <div id="pharmacistResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- لوحة المريض -->
+        <div id="patientPanel" class="panel">
+            <div class="form-card">
+                <h2 style="margin-bottom: 20px;">🩺 عرض روشتتي</h2>
+                <div class="form-group">
+                    <label>📞 رقم المريض (الخاص بك)</label>
+                    <input type="text" id="patientIdField" placeholder="أدخل رقمك" autocomplete="off">
+                </div>
+                <button id="searchPatientBtn">📄 عرض الوصفة</button>
+                <div id="patientResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚡ نظام آمن وبسيط: رقم المريض هو المفتاح. يمكن للطبيب تحديث وصفة موجودة بنفس الرقم.
+    </footer>
+</div>
+
+<script>
+    // ---------- الإعدادات والتخزين ----------
+    const STORAGE_KEY = "prescriptions_by_patient_id";
+
+    // تحميل جميع الوصفات (كائن حيث المفتاح = رقم المريض)
+    function loadPrescriptionsMap() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : {};
+    }
+
+    // حفظ كامل الخريطة
+    function savePrescriptionsMap(map) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    }
+
+    // عرض النتيجة (نجاح أو خطأ)
+    function showResult(element, success, data, errorMsg = "") {
+        element.style.display = "block";
+        if (success && data) {
+            element.classList.remove("error-box");
+            element.innerHTML = `
+                <div style="font-weight:bold; margin-bottom:12px;">✅ الوصفة الطبية</div>
+                <div><strong>👨‍⚕️ الطبيب:</strong> ${escapeHtml(data.doctor_name)}</div>
+                <div><strong>🧑‍🦰 المريض:</strong> ${escapeHtml(data.patient_name)}</div>
+                <div><strong>📋 الوصفة:</strong><br> ${escapeHtml(data.prescription).replace(/\n/g, '<br>')}</div>
+                <div><strong>📅 آخر تحديث:</strong> ${new Date(data.updated_at).toLocaleString('ar-EG')}</div>
+            `;
+        } else {
+            element.classList.add("error-box");
+            element.innerHTML = `<div>❌ ${escapeHtml(errorMsg) || "لم يتم العثور على وصفة لهذا الرقم."}</div>`;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ----- وظائف الطبيب (حفظ / تحديث) -----
+    document.getElementById("createPrescriptionBtn").addEventListener("click", function() {
+        const doctorName = document.getElementById("docName").value.trim();
+        const patientName = document.getElementById("patientFullName").value.trim();
+        const patientId = document.getElementById("patientIdentifier").value.trim();
+        const prescriptionText = document.getElementById("prescriptionDetails").value.trim();
+
+        if (!doctorName || !patientName || !patientId || !prescriptionText) {
+            const resDiv = document.getElementById("doctorResult");
+            resDiv.style.display = "block";
+            resDiv.classList.add("error-box");
+            resDiv.innerHTML = "<div>⚠️ جميع الحقول مطلوبة (اسم الطبيب، اسم المريض، رقم المريض، تفاصيل الوصفة).</div>";
+            return;
+        }
+
+        let prescriptionsMap = loadPrescriptionsMap();
+        const isUpdate = prescriptionsMap.hasOwnProperty(patientId);
+        
+        // حفظ أو تحديث
+        prescriptionsMap[patientId] = {
+            patient_identifier: patientId,
+            doctor_name: doctorName,
+            patient_name: patientName,
+            prescription: prescriptionText,
+            updated_at: new Date().toISOString()
+        };
+        savePrescriptionsMap(prescriptionsMap);
+
+        const resultDiv = document.getElementById("doctorResult");
+        resultDiv.classList.remove("error-box");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `
+            <div style="font-weight:bold; margin-bottom:12px;">✅ ${isUpdate ? 'تم تحديث الوصفة' : 'تم إنشاء الوصفة'} بنجاح!</div>
+            <div>🔑 <strong>رقم المريض (المفتاح):</strong> <span style="background:#eef2ff; padding:4px 12px; border-radius:30px;">${escapeHtml(patientId)}</span></div>
+            <div class="small-note">يمكن للصيدلي أو المريض استخدام هذا الرقم لعرض الوصفة.</div>
+            <hr>
+            <div><strong>ملخص:</strong><br>👨‍⚕️ ${escapeHtml(doctorName)}<br>🧑‍🦰 ${escapeHtml(patientName)}<br>📝 ${escapeHtml(prescriptionText).substring(0, 120)}${prescriptionText.length > 120 ? '…' : ''}</div>
+        `;
+        // لا نقوم بتفريغ الحقول تلقائياً لتسهيل إدخال وصفات متعددة، لكن يمكن للمستخدم تفريغها يدوياً.
+    });
+
+    // ----- دالة البحث برقم المريض فقط -----
+    function searchPrescriptionById(patientId, resultElement) {
+        if (!patientId) {
+            showResult(resultElement, false, null, "الرجاء إدخال رقم المريض.");
+            return false;
+        }
+        const prescriptionsMap = loadPrescriptionsMap();
+        const found = prescriptionsMap[patientId];
+        if (found) {
+            showResult(resultElement, true, found);
+            return true;
+        } else {
+            showResult(resultElement, false, null, "لا توجد روشتة مسجلة بهذا الرقم.");
+            return false;
+        }
+    }
+
+    // بحث الصيدلي
+    document.getElementById("searchPharmacistBtn").addEventListener("click", function() {
+        const patientId = document.getElementById("pharmacistPatientId").value.trim();
+        const resultDiv = document.getElementById("pharmacistResult");
+        searchPrescriptionById(patientId, resultDiv);
+    });
+
+    // بحث المريض
+    document.getElementById("searchPatientBtn").addEventListener("click", function() {
+        const patientId = document.getElementById("patientIdField").value.trim();
+        const resultDiv = document.getElementById("patientResult");
+        searchPrescriptionById(patientId, resultDiv);
+    });
+
+    // الضغط على Enter في حقول البحث
+    function setupEnter(ids, buttonId) {
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener("keypress", function(e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        document.getElementById(buttonId).click();
+                    }
+                });
+            }
+        });
+    }
+    setupEnter(["pharmacistPatientId"], "searchPharmacistBtn");
+    setupEnter(["patientIdField"], "searchPatientBtn");
+
+    // ----- التبديل بين الألواح (الأزرار) -----
+    const roleBtns = document.querySelectorAll(".role-btn");
+    const panels = {
+        doctor: document.getElementById("doctorPanel"),
+        pharmacist: document.getElementById("pharmacistPanel"),
+        patient: document.getElementById("patientPanel")
+    };
+
+    function switchRole(role) {
+        Object.values(panels).forEach(panel => panel.classList.remove("active-panel"));
+        if (panels[role]) panels[role].classList.add("active-panel");
+        roleBtns.forEach(btn => {
+            btn.classList.remove("active");
+            if (btn.getAttribute("data-role") === role) btn.classList.add("active");
+        });
+    }
+
+    roleBtns.forEach(btn => {
+        btn.addEventListener("click", function() {
+            const role = this.getAttribute("data-role");
+            switchRole(role);
+        });
+    });
+
+    // تفعيل الواجهة الافتراضية (طبيب)
+    switchRole("doctor");
+
+    // ----- وصفة تجريبية للتوضيح (أول تحميل) -----
+    window.addEventListener("load", function() {
+        let map = loadPrescriptionsMap();
+        if (Object.keys(map).length === 0) {
+            const demoPatientId = "0500123456";
+            map[demoPatientId] = {
+                patient_identifier: demoPatientId,
+                doctor_name: "د. يوسف السيد",
+                patient_name: "ليلى أحمد",
+                prescription: "📌 علاج: سيتالوبرام 20mg يوميًا لمدة أسبوع، ثم تقييم. + فيتامين د 50000 وحدة أسبوعيًا.",
+                updated_at: new Date().toISOString()
+            };
+            savePrescriptionsMap(map);
+            console.log(`تم إضافة وصفة تجريبية برقم المريض: ${demoPatientId}`);
+        }
+    });
+</script>
+</body>
+</html>
